@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Si usa este material, cítelo como se indica a continuación."
+title: "Laboratorio de Fourier: simuladores interactivos para el libro Señales, series y transformada de Fourier para ingeniería"
+type: software
+version: 1.0.0
+date-released: 2026-12-14
+license: MIT
+authors:
+  - family-names: "Ramírez Reyna"
+    given-names: "Mario Alberto"
+    orcid: "https://orcid.org/0009-0008-0914-7427"
+    affiliation: "Universidad Autónoma Metropolitana, Unidad Lerma"
+keywords:
+  - serie de Fourier
+  - transformada de Fourier
+  - fenómeno de Gibbs
+  - convolución
+  - muestreo
+  - aliasing
+  - material didáctico

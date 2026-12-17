@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de Fourier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro y técnico, como un laboratorio que acompaña al libro de texto.
+   IDEA: el banco de pruebas junto a la página: osciloscopio arriba, perillas al lado.
+   PICTURE: las gráficas en vivo de cada fenómeno, grandes, con los colores de las figuras del libro.
+   COLOUR and TYPE: papel blanco, tinta oscura, azul #1F5FA8 y magenta #AD25A8 del libro, naranja de la plantilla para la navegación; STIX Two para títulos y Source Sans 3 para controles.
+   LAYOUT: título y pestañas de fenómenos; en cada uno, gráficas a la izquierda y controles con lecturas a la derecha; en pantallas angostas, una sola columna. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f141c);--panel:light-dark(#f5f7fa,#171e29);--ink:light-dark(#1b1f24,#e7ebf0);--mute:light-dark(#5b6470,#9aa5b3);
+--line:light-dark(#d9dee5,#2b3442);--grid:light-dark(#eceff3,#1f2833);
+--blue:light-dark(#1F5FA8,#74aef0);--mag:light-dark(#AD25A8,#e483df);--ora:light-dark(#D97706,#f4a940);--grn:light-dark(#2E8B57,#62c48f);
+--gray:light-dark(#8a8f96,#7d8794);--soft:light-dark(#C9DCF2,#22395a);--soft2:light-dark(#F6D7C3,#4a3322)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{padding:28px max(5vw,16px) 0;max-width:1320px;margin:0 auto}
+h1{font:600 clamp(30px,4.2vw,46px)/1.05 "STIX Two Text",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+nav{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:10px 14px;min-height:44px;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent;font-weight:600}
+nav a span{font-weight:400;font-size:14px;margin-left:6px}
+nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ora)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
+main{max-width:1320px;margin:0 auto;padding:22px max(5vw,16px) 40px}
+section{display:none}section.on{display:block}
+h2{font:600 clamp(24px,3vw,32px)/1.1 "STIX Two Text",Georgia,serif;margin:0 0 4px}
+.q{color:var(--mute);margin:0 0 18px;max-width:75ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+.figs{display:grid;gap:10px}
+.fig{position:relative;min-height:250px}.fig.tall{min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cap{font-size:14px;color:var(--mute);margin:-4px 0 4px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.ctl{margin-bottom:14px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;font-weight:400;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+select{width:100%;font:16px "Source Sans 3",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:600 14px "Source Sans 3",sans-serif;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+dt{color:var(--mute);font-size:15px}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.big{font:600 34px/1.1 "STIX Two Text",Georgia,serif;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;color:var(--mute);font-family:"Source Sans 3",sans-serif;font-weight:400}
+.note{font-size:15px;margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.note b{color:var(--mag)}
+.obs{margin:22px 0 0;max-width:80ch}.obs h3{font:600 19px "STIX Two Text",Georgia,serif;margin:0 0 6px}.obs ul{margin:0;padding-left:20px}
+.ref{font-size:14px;color:var(--mute);margin-top:10px}
+i{font-family:"STIX Two Text",Georgia,serif;font-size:1.06em}
+svg text{font:12px "Source Sans 3",sans-serif;fill:var(--mute)}svg .lb{fill:var(--ink);font-size:13px}
+footer{max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 32px;color:var(--mute);font-size:14px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.fig{min-height:210px}.fig.tall{min-height:240px}.big{font-size:28px}}
+@media(prefers-reduced-motion:no-preference){svg .live{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Laboratorio de Fourier</h1>
+<p class="sub">Simuladores que acompañan al libro <i>Señales, series y transformada de Fourier para ingeniería</i>. Mueve los controles y observa cómo cambian la señal y su espectro.</p>
+<nav aria-label="Fenómenos">
+<a href="#gibbs">Gibbs<span>Cap. 3</span></a>
+<a href="#pulsos">Tren de pulsos<span>Caps. 4–5</span></a>
+<a href="#convolucion">Convolución<span>Cap. 9</span></a>
+<a href="#aliasing">Aliasing<span>Cap. 12</span></a>
+</nav>
+</header>
+<main>
+
+<section id="gibbs">
+<h2>Fenómeno de Gibbs</h2>
+<p class="q">¿Por qué la suma parcial de la serie de una onda cuadrada sobrepasa el salto aunque agreguemos más armónicos?</p>
+<div class="lab">
+<div class="figs">
+<div class="fig tall"><svg id="g1" role="img" aria-label="Onda cuadrada y su suma parcial"></svg></div>
+<div class="fig"><svg id="g2" role="img" aria-label="Detalle de la suma parcial junto al salto"></svg></div>
+</div>
+<aside>
+<div class="ctl"><label for="gN"><span>Armónicos impares hasta <i>n</i> =</span> <output id="gNo"></output></label><input id="gN" type="range" min="1" max="201" step="2" value="25"></div>
+<div class="pre"><button data-g="5">n ≤ 5</button><button data-g="25">n ≤ 25</button><button data-g="101">n ≤ 101</button></div>
+<label class="chk"><input id="gF" type="checkbox"> Suma de Fejér (promedio de sumas parciales)</label>
+<p class="big" id="gOv"></p><p class="cap">Sobretiro respecto al salto de 2</p>
+<dl>
+<dt>Valor máximo</dt><dd id="gMax"></dd>
+<dt>Posición del pico</dt><dd id="gPos"></dd>
+<dt>Error cuadrático medio</dt><dd id="gMse"></dd>
+</dl>
+<p class="note" id="gNote"></p>
+</aside>
+</div>
+<div class="obs"><h3>Qué observar</h3><ul>
+<li>Al aumentar <i>n</i>, el pico se acerca al salto, pero su altura se queda en 1.179: un sobretiro de 8.95 % del salto.</li>
+<li>El error cuadrático medio sí tiende a cero: la serie converge en media cuadrática, no de manera uniforme.</li>
+<li>La suma de Fejér pondera los armónicos con 1 − <i>n</i>/(<i>N</i> + 1) y elimina el sobretiro; es la idea de las ventanas suaves del Cap. 10.</li>
+</ul><p class="ref">Onda cuadrada impar de amplitud <i>A</i> = 1 y periodo <i>T</i><sub>0</sub>: <i>f</i>(<i>t</i>) = (4/π) Σ sen(<i>n</i>ω<sub>0</sub><i>t</i>)/<i>n</i>, <i>n</i> impar. Libro: Cap. 3, convergencia y fenómeno de Gibbs.</p></div>
+</section>
+
+<section id="pulsos">
+<h2>Espectro de un tren de pulsos</h2>
+<p class="q">¿Qué fija la separación de las líneas espectrales y qué fija la forma de su envolvente?</p>
+<div class="lab">
+<div class="figs">
+<div class="fig"><svg id="p1" role="img" aria-label="Tren de pulsos y reconstrucción con N armónicos"></svg></div>
+<div class="fig tall"><svg id="p2" role="img" aria-label="Coeficientes C_n y envolvente"></svg></div>
+</div>
+<aside>
+<div class="ctl"><label for="pTau"><span>Ancho del pulso τ</span> <output id="pTauo"></output></label><input id="pTau" type="range" min="0.1" max="2" step="0.05" value="0.5"></div>
+<div class="ctl"><label for="pT"><span>Periodo <i>T</i><sub>0</sub></span> <output id="pTo"></output></label><input id="pT" type="range" min="0.5" max="5" step="0.1" value="2"></div>
+<div class="ctl"><label for="pN"><span>Armónicos en la reconstrucción</span> <output id="pNo"></output></label><input id="pN" type="range" min="0" max="60" step="1" value="8"></div>
+<p class="big" id="pFrac"></p><p class="cap">de la potencia está en el lóbulo principal</p>
+<dl>
+<dt>Separación de líneas <i>f</i><sub>0</sub> = 1/<i>T</i><sub>0</sub></dt><dd id="pF0"></dd>
+<dt>Ciclo de trabajo <i>D</i> = τ/<i>T</i><sub>0</sub></dt><dd id="pD"></dd>
+<dt>Valor medio <i>C</i><sub>0</sub> = <i>AD</i></dt><dd id="pC0"></dd>
+<dt>Primer cero de la envolvente 1/τ</dt><dd id="pZ"></dd>
+<dt>Líneas en el lóbulo principal</dt><dd id="pL"></dd>
+</dl>
+</aside>
+</div>
+<div class="obs"><h3>Qué observar</h3><ul>
+<li>Cambia solo <i>T</i><sub>0</sub>: las líneas se juntan o se separan, pero la envolvente no cambia.</li>
+<li>Cambia solo τ: la envolvente se ensancha al acortar el pulso (primer cero en 1/τ); las líneas siguen en el mismo lugar.</li>
+<li>Con pocos armónicos la reconstrucción redondea las esquinas: los saltos necesitan las componentes de alta frecuencia.</li>
+</ul><p class="ref">Pulsos de amplitud <i>A</i> = 1 centrados en el origen: <i>C<sub>n</sub></i> = <i>AD</i> Sa(<i>n</i>π<i>D</i>), con Sa(<i>x</i>) = sen <i>x</i>/<i>x</i>; potencia total <i>P</i> = <i>A</i>²<i>D</i> (Parseval). Libro: Caps. 4 y 5.</p></div>
+</section>
+
+<section id="convolucion">
+<h2>Convolución por intervalos</h2>
+<p class="q">¿Cómo se construye <i>y</i>(<i>t</i>) = ∫ <i>x</i>(τ) <i>h</i>(<i>t</i> − τ) dτ al deslizar la respuesta al impulso reflejada?</p>
+<div class="lab">
+<div class="figs">
+<div class="fig"><svg id="c1" role="img" aria-label="x(tau) y h(t-tau)"></svg></div>
+<div class="fig"><svg id="c2" role="img" aria-label="Producto x(tau)h(t-tau) y su área"></svg></div>
+<div class="fig"><svg id="c3" role="img" aria-label="Salida y(t)"></svg></div>
+</div>
+<aside>
+<div class="ctl"><label for="cH"><span>Respuesta al impulso <i>h</i>(<i>t</i>)</span></label><select id="cH"><option value="rc">Circuito RC (exponencial decreciente)</option><option value="pulso">Pulso rectangular de ancho W</option></select></div>
+<div class="ctl"><label for="cT"><span>Desplazamiento <i>t</i>/<i>T</i></span> <output id="cTo"></output></label><input id="cT" type="range" min="-1" max="3.5" step="0.01" value="0.5"></div>
+<div class="ctl" id="cRCw"><label for="cRC"><span>Constante de tiempo RC/<i>T</i></span> <output id="cRCo"></output></label><input id="cRC" type="range" min="0.05" max="1" step="0.05" value="0.2"></div>
+<div class="ctl" id="cWw" hidden><label for="cW"><span>Ancho W/<i>T</i></span> <output id="cWo"></output></label><input id="cW" type="range" min="0.2" max="2" step="0.05" value="0.5"></div>
+<p class="big" id="cY"></p><p class="cap">valor de la salida en el instante elegido (área sombreada)</p>
+<p class="note" id="cInt"></p>
+</aside>
+</div>
+<div class="obs"><h3>Qué observar</h3><ul>
+<li>Los puntos de quiebre aparecen cuando un borde de <i>h</i>(<i>t</i> − τ) cruza un borde de <i>x</i>(τ): ahí cambian los límites de integración.</li>
+<li>La salida es continua en cada quiebre: sirve para comprobar el resultado de cada intervalo.</li>
+<li>Con el pulso rectangular, el área de <i>y</i>(<i>t</i>) es el producto de las áreas de <i>x</i> y <i>h</i>.</li>
+</ul><p class="ref">Entrada: pulso de altura 1 y duración <i>T</i>. Libro: Cap. 9, Sección 9.4, cálculo de la convolución por intervalos.</p></div>
+</section>
+
+<section id="aliasing">
+<h2>Muestreo y aliasing</h2>
+<p class="q">¿Qué frecuencia aparece después de muestrear una senoidal, y cuándo deja de ser la original?</p>
+<div class="lab">
+<div class="figs">
+<div class="fig"><svg id="a1" role="img" aria-label="Senoidal, muestras y senoidal reconstruida"></svg></div>
+<div class="fig"><svg id="a2" role="img" aria-label="Espectro de la señal muestreada"></svg></div>
+<div class="fig"><svg id="a3" role="img" aria-label="Plegado de frecuencias"></svg></div>
+</div>
+<aside>
+<div class="ctl"><label for="aF"><span>Frecuencia de la señal <i>f</i><sub>0</sub></span> <output id="aFo"></output></label><input id="aF" type="range" min="0" max="24" step="0.1" value="6"></div>
+<div class="ctl"><label for="aS"><span>Frecuencia de muestreo <i>f<sub>s</sub></i></span> <output id="aSo"></output></label><input id="aS" type="range" min="1" max="24" step="0.5" value="8"></div>
+<div class="pre"><button data-a="6,8">6 kHz con 8 kHz</button><button data-a="9,8">9 kHz con 8 kHz</button><button data-a="3,8">3 kHz con 8 kHz</button></div>
+<p class="big" id="aFa"></p><p class="cap">frecuencia aparente después de reconstruir</p>
+<dl>
+<dt>Frecuencia de Nyquist <i>f<sub>s</sub></i>/2</dt><dd id="aNyq"></dd>
+<dt>Tasa de Nyquist 2<i>f</i><sub>0</sub></dt><dd id="aRate"></dd>
+</dl>
+<p class="note" id="aMsg"></p>
+</aside>
+</div>
+<div class="obs"><h3>Qué observar</h3><ul>
+<li>Las muestras de la senoidal original y las de su alias son idénticas: después de muestrear no hay forma de distinguirlas.</li>
+<li>El espectro muestreado repite ±<i>f</i><sub>0</sub> alrededor de cada múltiplo de <i>f<sub>s</sub></i>; el filtro de reconstrucción solo deja pasar lo que cae en |<i>f</i>| &lt; <i>f<sub>s</sub></i>/2.</li>
+<li>Al subir <i>f</i><sub>0</sub> por encima de <i>f<sub>s</sub></i>/2, la frecuencia aparente baja: el eje se pliega como un acordeón.</li>
+</ul><p class="ref">Frecuencia aparente: <i>f<sub>a</sub></i> = |<i>f</i><sub>0</sub> − <i>k f<sub>s</sub></i>|, con <i>k</i> el entero más cercano a <i>f</i><sub>0</sub>/<i>f<sub>s</sub></i>. Libro: Cap. 12, aliasing y plegado de frecuencias.</p></div>
+</section>
+</main>
+<footer>Prototipo con 4 fenómenos. Los cálculos reproducen las fórmulas del libro; las gráficas usan su misma paleta.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PI=Math.PI, Sa=x=>Math.abs(x)<1e-12?1:Math.sin(x)/x;
+const f2=(v,d=2)=>{const s=(+v).toFixed(d);return s.replace(/\.?0+$/,'')||'0'};
+const lin=(a,b,n)=>Array.from({length:n},(_,i)=>a+(b-a)*i/(n-1));
+let uid=0;
+function nice(a,b,n){const span=b-a,raw=span/n,p=10**Math.floor(Math.log10(raw)),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,out=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)out.push(+v.toFixed(10));return out}
+function plot(svg,o){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const m={l:46,r:12,t:22,b:34},[x0,x1]=o.x,[y0,y1]=o.y,pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const X=v=>m.l+(v-x0)/(x1-x0)*pw,Y=v=>m.t+(y1-v)/(y1-y0)*ph,id='k'+(++uid);
+  let s=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t-2}" width="${pw}" height="${ph+4}"/></clipPath></defs>`;
+  const xt=o.xt||nice(x0,x1,W<520?4:8).map(v=>({v})),yt=o.yt||nice(y0,y1,4).map(v=>({v}));
+  for(const t of xt){const p=X(t.v);s+=`<line x1="${p}" x2="${p}" y1="${m.t}" y2="${m.t+ph}" style="stroke:var(--grid)"/><text x="${p}" y="${H-m.b+16}" text-anchor="middle">${t.l??f2(t.v)}</text>`}
+  for(const t of yt){const p=Y(t.v);s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${p}" y2="${p}" style="stroke:var(--grid)"/><text x="${m.l-6}" y="${p+4}" text-anchor="end">${t.l??f2(t.v)}</text>`}
+  s+=`<g clip-path="url(#${id})">`;
+  for(const b of o.band||[])s+=`<rect x="${X(b.a)}" y="${m.t}" width="${X(b.b)-X(b.a)}" height="${ph}" style="fill:var(${b.c})" opacity="${b.o??.5}"/>`;
+  if(y0<0&&y1>0)s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(0)}" y2="${Y(0)}" style="stroke:var(--gray)" stroke-width=".8"/>`;
+  for(const v of o.vl||[])s+=`<line x1="${X(v.v)}" x2="${X(v.v)}" y1="${m.t}" y2="${m.t+ph}" style="stroke:var(${v.c||'--gray'})" stroke-dasharray="${v.d||'4 4'}" stroke-width="1"/>`;
+  for(const v of o.hl||[])s+=`<line x1="${m.l}" x2="${m.l+pw}" y1="${Y(v.v)}" y2="${Y(v.v)}" style="stroke:var(${v.c||'--gray'})" stroke-dasharray="4 4" stroke-width="1"/>`;
+  for(const f of o.fill||[]){let d=`M${X(f.x[0])},${Y(0)}`;f.x.forEach((x,i)=>d+=`L${X(x).toFixed(1)},${Y(f.y[i]).toFixed(1)}`);d+=`L${X(f.x[f.x.length-1])},${Y(0)}Z`;s+=`<path d="${d}" style="fill:var(${f.c})" opacity="${f.o??.8}"/>`}
+  for(const L of o.lines||[]){let d='';L.x.forEach((x,i)=>d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(L.y[i]).toFixed(1));s+=`<path d="${d}" fill="none" style="stroke:var(${L.c})" stroke-width="${L.w||1.8}" ${L.d?`stroke-dasharray="${L.d}"`:''} stroke-linejoin="round"/>`}
+  for(const S of o.stems||[])S.x.forEach((x,i)=>{s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(0)}" y2="${Y(S.y[i])}" style="stroke:var(${S.c[i]||S.c})" stroke-width="${S.w||2}"/><circle cx="${X(x)}" cy="${Y(S.y[i])}" r="${S.r??2.6}" style="fill:var(${S.c[i]||S.c})"/>`});
+  for(const P of o.pts||[])P.x.forEach((x,i)=>s+=`<circle cx="${X(x)}" cy="${Y(P.y[i])}" r="${P.r||4.5}" style="fill:var(${P.c});stroke:var(--bg)" stroke-width="1.5"/>`);
+  s+=`</g><line x1="${m.l}" x2="${m.l+pw}" y1="${m.t+ph}" y2="${m.t+ph}" style="stroke:var(--mute)"/><line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${m.t+ph}" style="stroke:var(--mute)"/>`;
+  if(o.xl)s+=`<text class="lb" x="${m.l+pw}" y="${H-2}" text-anchor="end">${o.xl}</text>`;
+  if(o.yl)s+=`<text class="lb" x="${m.l}" y="14">${o.yl}</text>`;
+  if(o.key){let kx=m.l+pw,ks='';for(const k of [...o.key].reverse()){const w=k.t.length*6.6+26;kx-=w;ks+=`<line x1="${kx}" x2="${kx+16}" y1="10" y2="10" style="stroke:var(${k.c})" stroke-width="3" ${k.d?`stroke-dasharray="${k.d}"`:''}/><text x="${kx+20}" y="14">${k.t}</text>`}if(kx>m.l+(o.yl||'').length*6.8+12)s+=ks}
+  svg.innerHTML=s;
+}
+const views={};
+function bind(ids,fn){ids.forEach(i=>$(i).addEventListener('input',fn));views[fn.sec]=fn}
+
+/* ---------- Gibbs ---------- */
+const sq=t=>(((t%1)+1)%1)<.5?1:-1;
+function sN(t,N,fe){let s=0;for(let n=1;n<=N;n+=2)s+=(fe?1-n/(N+1):1)*4/(n*PI)*Math.sin(2*PI*n*t);return s}
+function gibbs(){
+  const N=+$('gN').value,fe=$('gF').checked;$('gNo').textContent=N;
+  const t=lin(-.25,1.25,1400),sqx=lin(-.25,1.25,3001);
+  plot($('g1'),{x:[-.25,1.25],y:[-1.45,1.6],xl:'t/T₀',yl:'Amplitud (A = 1)',lines:[{x:sqx,y:sqx.map(sq),c:'--soft',w:4},{x:t,y:t.map(v=>sN(v,N,fe)),c:'--blue',w:1.6}],key:[{t:'onda cuadrada',c:'--soft'},{t:fe?'suma de Fejér':'suma parcial',c:'--blue'}]});
+  const z=lin(0,.1,900);
+  plot($('g2'),{x:[0,.1],y:[0,1.3],xl:'t/T₀ (detalle junto al salto)',hl:[{v:1.179,c:'--mag'}],yt:[{v:0},{v:.5},{v:1},{v:1.179,l:'1.179'}],lines:[{x:[0,.1],y:[1,1],c:'--soft',w:4},{x:z,y:z.map(v=>sN(v,N,fe)),c:'--blue',w:1.8}]});
+  let mx=-9,tp=0;const hi=Math.min(.5,4/(N+1));for(let i=1;i<=3000;i++){const v=hi*i/3000,y=sN(v,N,fe);if(y>mx){mx=y;tp=v}}
+  let e=0;const M=4000;for(let i=0;i<M;i++){const v=(i+.5)/M,d=sq(v)-sN(v,N,fe);e+=d*d}e/=M;
+  const ov=Math.max(0,(mx-1)/2*100);
+  $('gOv').innerHTML=`${ov.toFixed(2)} <small>%</small>`;$('gMax').textContent=mx.toFixed(4);
+  $('gPos').textContent=`t = ${tp.toFixed(4)} T₀`;$('gMse').textContent=`${(e*100).toFixed(2)} % de P`;
+  $('gNote').innerHTML=fe?'Con Fejér el máximo no pasa de 1: <b>no hay sobretiro</b>, a cambio de un flanco menos abrupto.':`El pico está en <i>t</i> ≈ <i>T</i><sub>0</sub>/(2(<i>n</i>+1)); con más armónicos se angosta, pero <b>su altura no baja</b>.`;
+}
+gibbs.sec='gibbs';bind(['gN','gF'],gibbs);
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('gN').value=b.dataset.g;gibbs()});
+
+/* ---------- Tren de pulsos ---------- */
+function pulsos(){
+  let tau=+$('pTau').value;const T=+$('pT').value,N=+$('pN').value;
+  if(tau>.9*T){tau=Math.floor(.9*T/.05)*.05;$('pTau').value=tau}
+  const D=tau/T,f0=1/T;
+  $('pTauo').textContent=f2(tau)+' ms';$('pTo').textContent=f2(T,1)+' ms';$('pNo').textContent=N;
+  const x=t=>Math.abs((((t+T/2)%T)+T)%T-T/2)<tau/2?1:0,C=n=>D*Sa(n*PI*D);
+  const t=lin(-6,6,2400),tt=lin(-6,6,6001),Cn=Array.from({length:N+1},(_,n)=>C(n));
+  const xr=t.map(v=>{let s=Cn[0];for(let n=1;n<=N;n++)s+=2*Cn[n]*Math.cos(2*PI*n*v/T);return s});
+  plot($('p1'),{x:[-6,6],y:[-.35,1.35],xl:'t (ms)',yl:'x(t)',fill:[{x:tt,y:tt.map(x),c:'--soft',o:.9}],lines:[{x:t,y:xr,c:'--blue',w:1.6}],key:[{t:'tren de pulsos',c:'--soft'},{t:`reconstrucción, |n| ≤ ${N}`,c:'--blue'}]});
+  const fm=Math.max(3/tau,6*f0),K=Math.floor(fm/f0),nx=[],ny=[],nc=[];
+  for(let n=-K;n<=K;n++){nx.push(n*f0);ny.push(C(n));nc.push(Math.abs(n)<=N?'--mag':'--gray')}
+  const fe=lin(-fm,fm,1200);
+  plot($('p2'),{x:[-fm,fm],y:[-.3*D,1.15*D],xl:'f (kHz)',yl:'Cₙ',yt:nice(-.25*D,D,4).map(v=>({v})),vl:[{v:1/tau,c:'--ora'},{v:-1/tau,c:'--ora'}],lines:[{x:fe,y:fe.map(f=>D*Sa(PI*f*tau)),c:'--ora',w:1.3,d:'5 4'}],stems:[{x:nx,y:ny,c:nc,w:K>80?1.2:2,r:K>80?1.6:2.6}],key:[{t:'envolvente D·Sa(πfτ)',c:'--ora',d:'5 4'},{t:'en la reconstrucción',c:'--mag'}]});
+  let pm=0,nl=0;for(let n=-Math.ceil(T/tau);n<=Math.ceil(T/tau);n++){if(Math.abs(n*f0)<1/tau-1e-9){pm+=C(n)**2;nl++}}
+  $('pFrac').innerHTML=`${(pm/D*100).toFixed(1)} <small>%</small>`;
+  $('pF0').textContent=f2(f0,3)+' kHz';$('pD').textContent=(D*100).toFixed(1)+' %';$('pC0').textContent=f2(D,3);$('pZ').textContent=f2(1/tau,3)+' kHz';$('pL').textContent=nl;
+}
+pulsos.sec='pulsos';bind(['pTau','pT','pN'],pulsos);
+
+/* ---------- Convolución ---------- */
+function conv(){
+  const tipo=$('cH').value,t=+$('cT').value,RC=+$('cRC').value,Wd=+$('cW').value,T=1;
+  $('cRCw').hidden=tipo!=='rc';$('cWw').hidden=tipo==='rc';
+  $('cTo').textContent=t.toFixed(2);$('cRCo').textContent=f2(RC);$('cWo').textContent=f2(Wd);
+  const xf=v=>v>=0&&v<T?1:0;
+  const h=tipo==='rc'?(v=>v>=0?Math.exp(-v/RC)/RC:0):(v=>v>=0&&v<Wd?1:0);
+  const hs=tipo==='rc'?(v=>h(v)*RC):h;
+  let y,txt;
+  if(tipo==='rc'){
+    y=v=>v<0?0:v<T?1-Math.exp(-v/RC):(1-Math.exp(-T/RC))*Math.exp(-(v-T)/RC);
+    txt=t<0?'<b>Intervalo t &lt; 0:</b> sin traslape, <i>y</i>(<i>t</i>) = 0.':t<T?'<b>Intervalo 0 ≤ t &lt; T:</b> traslape parcial, se integra de 0 a <i>t</i>: <i>y</i>(<i>t</i>) = 1 − e<sup>−<i>t</i>/RC</sup>.':'<b>Intervalo t ≥ T:</b> traslape completo, se integra de 0 a <i>T</i>: <i>y</i>(<i>t</i>) = (1 − e<sup>−<i>T</i>/RC</sup>) e<sup>−(<i>t</i>−<i>T</i>)/RC</sup>.';
+  }else{
+    const a=Math.min(T,Wd),b=Math.max(T,Wd);
+    y=v=>v<0?0:v<a?v:v<b?a:v<T+Wd?T+Wd-v:0;
+    const lo=Wd<T?'<i>t</i> − W':'0',hi=Wd<T?'<i>t</i>':'<i>T</i>';
+    txt=t<0?'<b>Intervalo t &lt; 0:</b> sin traslape, <i>y</i>(<i>t</i>) = 0.':t<a?'<b>Intervalo 0 ≤ t &lt; '+(Wd<T?'W':'T')+':</b> se integra de 0 a <i>t</i>: <i>y</i>(<i>t</i>) = <i>t</i>.':t<b?`<b>Intervalo ${Wd<T?'W ≤ t &lt; T':'T ≤ t &lt; W'}:</b> traslape completo, de ${lo} a ${hi}: <i>y</i>(<i>t</i>) = ${Wd<T?'W':'T'}.`:t<T+Wd?'<b>Intervalo '+(Wd<T?'T':'W')+' ≤ t &lt; T + W:</b> se integra de <i>t</i> − W a <i>T</i>: <i>y</i>(<i>t</i>) = <i>T</i> + W − <i>t</i>.':'<b>Intervalo t ≥ T + W:</b> sin traslape, <i>y</i>(<i>t</i>) = 0.';
+  }
+  const ta=lin(-1.5,3.6,2041);
+  plot($('c1'),{x:[-1.5,3.6],y:[-.1,1.45],xl:'τ/T',lines:[{x:ta,y:ta.map(xf),c:'--blue',w:2},{x:ta,y:ta.map(v=>hs(t-v)),c:'--mag',w:1.8}],vl:[{v:t,c:'--gray'}],key:[{t:'x(τ)',c:'--blue'},{t:tipo==='rc'?'RC·h(t − τ)':'h(t − τ)',c:'--mag'}]});
+  const pr=ta.map(v=>xf(v)*h(t-v)),pmax=tipo==='rc'?1.15/RC:1.2;
+  plot($('c2'),{x:[-1.5,3.6],y:[-.05*pmax,pmax],xl:'τ/T',fill:[{x:ta,y:pr,c:'--soft',o:1}],lines:[{x:ta,y:pr,c:'--blue',w:1.4}],vl:[{v:t,c:'--gray'}],key:[{t:'x(τ)·h(t − τ); su área es y(t)',c:'--blue'}]});
+  const tb=lin(-1.5,3.6,1021),tr=tb.filter(v=>v<=t);
+  plot($('c3'),{x:[-1.5,3.6],y:[-.1,1.25],xl:'t/T',lines:[{x:tb,y:tb.map(y),c:'--soft',w:3},{x:tr,y:tr.map(y),c:'--grn',w:2.2}],pts:[{x:[t],y:[y(t)],c:'--mag'}],key:[{t:'y(t)',c:'--grn'}]});
+  $('cY').innerHTML=`y = ${y(t).toFixed(3)}`;$('cInt').innerHTML=txt;
+}
+conv.sec='convolucion';bind(['cH','cT','cRC','cW'],conv);
+
+/* ---------- Aliasing ---------- */
+function alias(){
+  const f0=+$('aF').value,fs=+$('aS').value,fa=Math.abs(f0-fs*Math.round(f0/fs));
+  $('aFo').textContent=f2(f0,1)+' kHz';$('aSo').textContent=f2(fs,1)+' kHz';
+  const Tm=12/fs,np=Math.min(20000,Math.max(2000,Math.ceil(40*f0*Tm))),t=lin(0,Tm,np),n=Array.from({length:13},(_,i)=>i/fs);
+  plot($('a1'),{x:[0,Tm],y:[-1.3,1.6],xl:'t (ms)',lines:[{x:t,y:t.map(v=>Math.cos(2*PI*f0*v)),c:'--gray',w:1}, {x:t,y:t.map(v=>Math.cos(2*PI*fa*v)),c:'--blue',w:2}],pts:[{x:n,y:n.map(v=>Math.cos(2*PI*f0*v)),c:'--mag'}],key:[{t:`original ${f2(f0,1)} kHz`,c:'--gray'},{t:`reconstruida ${f2(fa,2)} kHz`,c:'--blue'}]});
+  const F=Math.max(f0,fs)*1.5+1,K=Math.ceil((F+f0)/fs),sx=[],sy=[],sc=[];
+  for(let k=-K;k<=K;k++)for(const sg of [1,-1]){const v=k*fs+sg*f0;if(Math.abs(v)<=F&&!(f0===0&&sg<0)){sx.push(v);sy.push(f0===0?1:.5);sc.push(k===0?'--blue':Math.abs(v)<fs/2?'--mag':'--gray')}}
+  plot($('a2'),{x:[-F,F],y:[0,1.25],xl:'f (kHz)',yl:'espectro (amplitud relativa)',yt:[{v:0},{v:.5}],band:[{a:-fs/2,b:fs/2,c:'--soft',o:.6}],stems:[{x:sx,y:sy,c:sc}],key:[{t:'original',c:'--blue'},{t:'réplica en la banda',c:'--mag'},{t:'filtro |f| < fs/2',c:'--soft'}]});
+  const fx=lin(0,F,1500),gv=[];for(let k=1;k*fs/2<F;k++)gv.push({v:k*fs/2,c:'--gray',d:'2 4'});
+  plot($('a3'),{x:[0,F],y:[0,fs/2*1.25],xl:'frecuencia de la señal f (kHz)',yl:'frecuencia aparente fₐ (kHz)',vl:gv,lines:[{x:fx,y:fx.map(v=>Math.abs(v-fs*Math.round(v/fs))),c:'--blue',w:1.8}],pts:[{x:[f0],y:[fa],c:'--mag'}]});
+  $('aFa').innerHTML=`${f2(fa,2)} <small>kHz</small>`;$('aNyq').textContent=f2(fs/2,2)+' kHz';$('aRate').textContent=f2(2*f0,1)+' kHz';
+  const e=1e-9;
+  $('aMsg').innerHTML=f0<fs/2-e?`Sin aliasing: <i>f</i><sub>0</sub> &lt; <i>f<sub>s</sub></i>/2, la senoidal se recupera tal cual.`:Math.abs(f0-fs/2)<e?`Caso límite: <i>f</i><sub>0</sub> = <i>f<sub>s</sub></i>/2. Las muestras dependen de la fase; con un seno serían todas cero.`:`<b>Aliasing:</b> ${f2(f0,1)}&nbsp;kHz aparece como ${f2(fa,2)}&nbsp;kHz. Hace falta <i>f<sub>s</sub></i>&nbsp;&gt;&nbsp;${f2(2*f0,1)}&nbsp;kHz o un filtro antialiasing.`;
+}
+alias.sec='aliasing';bind(['aF','aS'],alias);
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const[f,s]=b.dataset.a.split(',');$('aF').value=f;$('aS').value=s;alias()});
+
+/* ---------- navegación ---------- */
+function show(){
+  const h=location.hash.slice(1),k=views[h]?h:'gibbs';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===k));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  views[k]();
+}
+addEventListener('hashchange',show);
+const ro=new ResizeObserver(()=>{const k=document.querySelector('section.on');if(k)views[k.id]()});
+ro.observe(document.querySelector('main'));
+show();
+}
+</script>
+</body>
+</html>
