@@ -2,8 +2,11 @@ cff-version: 1.2.0
 message: "Si usa este material, cítelo como se indica a continuación."
 title: "Laboratorio de Fourier: simuladores interactivos para el libro Señales, series y transformada de Fourier para ingeniería"
 type: software
-version: 1.0.0
-date-released: 2026-12-14
+version: 1.1.0
+date-released: 2026-12-17
+doi: 10.5281/zenodo.25351120
+url: "https://mramirezr.github.io/fourier-simuladores/"
+repository-code: "https://github.com/mramirezr/fourier-simuladores"
 license: MIT
 authors:
   - family-names: "Ramírez Reyna"

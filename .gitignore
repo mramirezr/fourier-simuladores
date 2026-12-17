@@ -1,0 +1,4 @@
+.ipynb_checkpoints/
+__pycache__/
+figuras/salida/
+.DS_Store
