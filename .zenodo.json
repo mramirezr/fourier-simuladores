@@ -1,8 +1,8 @@
 {
   "title": "Laboratorio de Fourier: simuladores interactivos para el libro Señales, series y transformada de Fourier para ingeniería",
   "upload_type": "software",
-  "version": "1.1.0",
-  "description": "<p>Material complementario del libro <em>Señales, series y transformada de Fourier para ingeniería</em> (M. A. Ramírez Reyna, Universidad Autónoma Metropolitana, Unidad Lerma).</p><p>Contiene un cuaderno de Jupyter y una versión web con simuladores interactivos de cuatro fenómenos del análisis de Fourier (fenómeno de Gibbs, espectro de un tren de pulsos, convolución por intervalos y muestreo con aliasing), y los programas en Python que generan las 124 figuras del libro.</p>",
+  "version": "1.2.0",
+  "description": "<p>Material complementario del libro <em>Señales, series y transformada de Fourier para ingeniería</em> (M. A. Ramírez Reyna, Universidad Autónoma Metropolitana, Unidad Lerma).</p><p>Contiene 28 simuladores interactivos, al menos uno por capítulo, en un cuaderno de Jupyter y en una versión web; una galería con las 124 figuras del libro, y los programas en Python que las generan.</p>",
   "creators": [
     {
       "name": "Ramírez Reyna, Mario Alberto",
@@ -12,6 +12,14 @@
   ],
   "license": "MIT",
   "language": "spa",
-  "keywords": ["serie de Fourier", "transformada de Fourier", "fenómeno de Gibbs", "convolución", "muestreo", "aliasing", "material didáctico"],
+  "keywords": [
+    "serie de Fourier",
+    "transformada de Fourier",
+    "fenómeno de Gibbs",
+    "convolución",
+    "muestreo",
+    "aliasing",
+    "material didáctico"
+  ],
   "access_right": "open"
 }

@@ -3,24 +3,19 @@
 Material complementario del libro **Señales, series y transformada de Fourier para ingeniería**,
 de Mario Alberto Ramírez Reyna (Universidad Autónoma Metropolitana, Unidad Lerma).
 
-Cada simulador reproduce un fenómeno del libro con controles deslizantes, para que el lector pueda
-cambiar los parámetros y comprobar por su cuenta los resultados del texto.
-
-| Sección | Fenómeno | Capítulo del libro | Qué permite comprobar |
-|---|---|---|---|
-| 1 | Fenómeno de Gibbs | 3 | Tabla 3.1: el pico se queda en 1.179 (8.95 % del salto); suma de Fejér |
-| 2 | Espectro de un tren de pulsos | 4 y 5 | Separación de líneas y envolvente; Ejemplo 5.5: cerca del 90 % de la potencia en el lóbulo principal |
-| 3 | Convolución por intervalos | 9 (Sección 9.4) | Ejemplo 9.1 (pulso en un circuito RC) y convolución de dos pulsos |
-| 4 | Muestreo y aliasing | 12 | Frecuencia aparente y plegado; Ejemplo 12.2 |
+Reúne 28 simuladores, al menos uno por capítulo, numerados por el capítulo del libro al que corresponden.
+Cada uno parte de un ejemplo del libro: el lector comprueba primero sus resultados y después cambia los
+parámetros con controles deslizantes. Incluye además los programas en Python que generan las 124 figuras del libro.
 
 ## Cómo usarlo
 
-**En el navegador, sin instalar nada:** abra la versión web en
-`https://mramirezr.github.io/fourier-simuladores/`.
+**En el navegador, sin instalar nada:** https://mramirezr.github.io/fourier-simuladores/
+(la galería de figuras está en https://mramirezr.github.io/fourier-simuladores/figuras/).
+Para abrir un simulador concreto, agregue su identificador a la dirección, por ejemplo `#gibbs`.
 
 **En Google Colab:** abra
-`https://colab.research.google.com/github/mramirezr/fourier-simuladores/blob/main/simuladores/Simuladores_Fourier.ipynb`
-y ejecute todas las celdas (menú *Entorno de ejecución → Ejecutar todas*).
+`https://colab.research.google.com/github/mramirezr/fourier-simuladores/blob/main/simuladores/Simuladores_Fourier.ipynb`,
+ejecute la celda de preparación y después la del simulador que quiera.
 
 **En su computadora:**
 
@@ -29,12 +24,46 @@ pip install -r requirements.txt
 jupyter notebook simuladores/Simuladores_Fourier.ipynb
 ```
 
+## Simuladores
+
+| Núm. | Tema | En la web |
+|---|---|---|
+| 1.1 | Periodicidad de una suma de senoidales | `#periodicidad` |
+| 1.2 | Partes par e impar de una señal | `#parimpar` |
+| 2.1 | Mejor aproximación con funciones base | `#proyeccion` |
+| 2.2 | Ortogonalidad de senos y cosenos | `#ortogonalidad` |
+| 3.1 | Fenómeno de Gibbs | `#gibbs` |
+| 3.2 | Serie trigonométrica de varias señales | `#serie` |
+| 4.1 | Frecuencias positivas y negativas | `#fasores` |
+| 4.2 | De la forma trigonométrica a la exponencial | `#coeficientes` |
+| 5.1 | Espectro de un tren de pulsos | `#pulsos` |
+| 5.2 | Misma magnitud, distinta fase | `#fase` |
+| 5.3 | Decaimiento de los coeficientes | `#decaimiento` |
+| 6.1 | De la serie a la transformada | `#serie-transformada` |
+| 6.2 | Duración y ancho de banda | `#duracion` |
+| 7.1 | Explorador de pares de transformada | `#pares` |
+| 7.2 | El impulso como límite | `#impulso` |
+| 8.1 | Desplazamiento y escalamiento | `#desplazamiento` |
+| 8.2 | Modulación por coseno | `#modulacion` |
+| 9.1 | Convolución por intervalos | `#convolucion` |
+| 9.2 | Respuesta en frecuencia de un circuito RC | `#rc` |
+| 9.3 | Canal con eco | `#eco` |
+| 10.1 | Diseño de un filtro de Butterworth | `#butterworth` |
+| 10.2 | Truncamiento y ventanas | `#ventanas` |
+| 11.1 | Modulación AM con un tono | `#am` |
+| 11.2 | Demodulación coherente | `#demodulacion` |
+| 12.1 | Muestreo y aliasing | `#aliasing` |
+| 12.2 | Réplicas del espectro muestreado | `#replicas` |
+| 12.3 | Muestreo natural y de cresta plana | `#apertura` |
+| A.1 | Operaciones con números complejos | `#complejos` |
+
 ## Contenido
 
 ```
-simuladores/Simuladores_Fourier.ipynb   cuaderno de Jupyter (Python: numpy, matplotlib, ipywidgets)
-docs/index.html                         versión web (un solo archivo, funciona sin conexión)
-figuras/                                programas en Python que generan las 124 figuras del libro
+simuladores/Simuladores_Fourier.ipynb   cuaderno de Jupyter con los 28 simuladores (numpy, matplotlib, ipywidgets)
+docs/index.html                         versión web de los simuladores (un solo archivo, funciona sin conexión)
+docs/figuras/                           galería con las 124 figuras del libro y sus leyendas
+figuras/                                programas en Python que generan las figuras del libro
 ```
 
 ## Figuras del libro
@@ -48,18 +77,17 @@ cd figuras
 python3 figuras_cap03.py
 ```
 
-Las figuras se guardan en PDF y PNG en la carpeta `figuras/salida`. El lector puede modificar los parámetros
-de cada función para explorar otros casos.
+Las figuras se guardan en PDF y PNG en la carpeta `figuras/salida`.
 
 ## Cómo citar
 
 Ramírez Reyna, M. A. (2026). *Laboratorio de Fourier: simuladores interactivos para el libro Señales,
-series y transformada de Fourier para ingeniería* (versión 1.1.0) [Software]. Zenodo.
+series y transformada de Fourier para ingeniería* (versión 1.2.0) [Software]. Zenodo.
 https://doi.org/10.5281/zenodo.25351120
 
 Los datos de cita también están en `CITATION.cff`.
 
 ## Licencia
 
-- Código (celdas de Python y JavaScript, y programas de las figuras): licencia MIT, archivo `LICENSE`.
-- Textos explicativos: Creative Commons Atribución 4.0 Internacional, archivo `LICENSE-CONTENIDO.md`.
+- Código (simuladores en Python y JavaScript, y programas de las figuras): licencia MIT, archivo `LICENSE`.
+- Textos explicativos y leyendas: Creative Commons Atribución 4.0 Internacional, archivo `LICENSE-CONTENIDO.md`.

@@ -1,0 +1,22 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f141c);--ink:light-dark(#1b1f24,#e7ebf0);--mute:light-dark(#5b6470,#9aa5b3);--line:light-dark(#d9dee5,#2b3442);--blue:light-dark(#1F5FA8,#74aef0);--mag:light-dark(#AD25A8,#e483df);--ora:light-dark(#D97706,#f4a940)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1320px;margin:0 auto;padding-inline:max(5vw,16px)}
+header{padding-top:20px}main{padding-block:24px 40px}footer{padding-bottom:32px;color:var(--mute);font-size:14px}
+a{color:var(--blue)}a:focus-visible,button:focus-visible{outline:2px solid var(--ora);outline-offset:2px}
+.volver{display:flex;gap:18px;margin:0 0 14px}.volver a{font-weight:600;min-height:32px;text-decoration:none}.volver a[aria-current]{color:var(--ink)}
+h1{font:600 clamp(28px,4vw,44px)/1.08 "STIX Two Text",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 16px;max-width:70ch}
+nav{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:10px 11px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-bottom-color:var(--ora)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:34px 30px;align-items:start}
+figure{margin:0}figure button{display:block;width:100%;padding:12px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:zoom-in}
+figure button:hover{border-color:var(--blue)}img{display:block;max-width:100%;height:auto;margin:auto}
+figcaption{margin-top:8px;font-size:15px;line-height:1.5}figcaption b{color:var(--mag)}figcaption math{font-size:1.04em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 22px}
+.card{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}.card .img{display:grid;place-items:center;height:170px;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.card img{max-height:148px;width:auto}.card:hover .img{border-color:var(--blue)}.card b{font:600 19px "STIX Two Text",Georgia,serif}.card small{color:var(--mute);font-size:14px}
+i{font-family:"STIX Two Text",Georgia,serif}
+dialog{border:0;border-radius:10px;padding:14px;background:#fff;max-width:96vw;max-height:94vh}dialog::backdrop{background:rgb(10 14 20/.75)}
+dialog img{max-height:80vh;width:min(1260px,92vw);object-fit:contain}dialog button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:6px 14px;margin-bottom:8px;border:1px solid #d9dee5;border-radius:8px;background:#fff;color:#1b1f24;cursor:pointer}
